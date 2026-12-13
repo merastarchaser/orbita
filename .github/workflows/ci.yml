@@ -25,6 +25,6 @@ jobs:
       - name: Privacy preflight
         run: python3 tools/privacy_scan.py
       - name: Android SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
       - name: Compile, lint and exact threshold tests
         run: ./gradlew --no-daemon :app:assembleDebug :wear:assembleDebug :app:lintDebug :wear:lintDebug :shared:testDebugUnitTest
