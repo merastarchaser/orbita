@@ -1,0 +1,12 @@
+plugins { id 'com.android.library' }
+android {
+    namespace 'app.orbita.core'
+    compileSdk 36
+    defaultConfig { minSdk 30 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    api 'com.google.android.gms:play-services-wearable:20.0.1'
+    implementation 'androidx.work:work-runtime:2.12.0'
+}

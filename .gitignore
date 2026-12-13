@@ -1,0 +1,14 @@
+.gradle/
+**/build/
+local.properties
+artifacts/
+backups/
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.jks
+*.keystore
+*.pem
+.env*
+.DS_Store
