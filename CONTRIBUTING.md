@@ -13,8 +13,10 @@ No incluir bases, gastos reales, diagnósticos privados, claves, credenciales, r
 
 ## Protección de main
 
-La política solicitada requiere PR, una aprobación, revisión del CODEOWNER indicado en `.github/CODEOWNERS`, invalidación de aprobaciones al cambiar el código, conversaciones resueltas y CI satisfactorio. No deben permitirse bypasses, force pushes ni borrado de `main`. La protección se configura además en GitHub; CODEOWNERS por sí solo no la activa.
+Para colaboradores sin permisos de administración, `main` exige PR, una aprobación del CODEOWNER indicado en `.github/CODEOWNERS`, invalidación de aprobaciones al cambiar el código, conversaciones resueltas y el check `verify` de GitHub Actions aprobado con la rama actualizada.
 
-Solo el propietario indicado es CODEOWNER de todos los archivos. Otras aprobaciones no sustituyen la suya.
+La administración tiene una excepción explícita: puede hacer push directo a `main` o integrar cambios sin PR ni aprobaciones. Los requisitos de revisión y CI pueden omitirse por esa excepción; el CI continúa ejecutándose después de cada push a `main`. La excepción se aplica a la identidad administradora desde cualquier equipo, no a un ordenador específico, y también alcanzaría a otras cuentas si recibieran ese rol en el futuro.
 
-GitHub no permite que una persona apruebe su propio PR. Con esta política estricta, los PR deben tener un autor distinto del propietario que los revisa, por ejemplo un colaborador o una automatización autorizada. No se añade un bypass para evitar esa regla. El propietario conserva, como administrador de la cuenta, la capacidad de cambiar las reglas del repositorio.
+Force push y eliminación de `main` permanecen bloqueados para todos, incluidos administradores. La protección real se configura en GitHub; CODEOWNERS por sí solo no la activa.
+
+El propietario indicado es el único CODEOWNER de todos los archivos. Para PR sujetos a las reglas, otras aprobaciones no sustituyen la suya. GitHub no permite aprobar un PR propio; la excepción de administración permite trabajar sin depender de una segunda cuenta.

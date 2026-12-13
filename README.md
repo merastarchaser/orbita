@@ -76,7 +76,7 @@ python3 tools/privacy_scan.py
 
 La suite instrumentada usa exclusivamente emuladores y datos sintéticos; rechaza dispositivos físicos antes de preparar sus bases aisladas. [Pruebas](docs/PRUEBAS.md).
 
-La rama `main` requiere PR, revisión del CODEOWNER y los controles configurados en GitHub. [Proceso de contribución y protección](CONTRIBUTING.md). La configuración real de protección se administra en GitHub; el archivo CODEOWNERS por sí solo no bloquea pushes.
+La rama `main` exige PR, revisión del CODEOWNER y CI a colaboradores sin permisos de administración. La administración tiene una excepción para push directo sin PR ni aprobaciones; force push y eliminación permanecen bloqueados para todos. [Proceso de contribución y protección](CONTRIBUTING.md). La configuración real de protección se administra en GitHub; el archivo CODEOWNERS por sí solo no bloquea pushes.
 
 ## Diseño y referencias
 
