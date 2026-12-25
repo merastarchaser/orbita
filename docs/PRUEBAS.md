@@ -1,4 +1,18 @@
-# Verificación de la versión 1.1.0
+# Verificación de la versión 1.1.1
+
+La versión 1.1.1 amplía el soporte del APK Android a API 29 (Android 10); Wear OS conserva API 30. Se sustituyeron las APIs de colecciones y ventanas que requerían Android 11, manteniendo el esquema SQLite y el protocolo de sincronización existentes.
+
+La compilación release, lint de los tres módulos y las tres pruebas unitarias finalizaron correctamente. Las 36 comprobaciones completas de regresión se ejecutaron sobre Android API 36 con el APK release.
+
+En una tablet física con Android 10 se aprobaron 11 comprobaciones del modo `smoke` sobre el APK release. El modo `smoke` del runner comprueba la compatibilidad sin borrar la base real: utiliza bases temporales con nombres únicos para escrituras, validaciones, topes y copias CSV/JSON. La base principal solo se consulta; su número de registros se comprueba antes y después. También verifica el arranque de la actividad, el puente nativo y el ancho de la interfaz en el WebView del dispositivo.
+
+```sh
+adb -s DEVICE_SERIAL shell am instrument -w -e mode smoke app.orbita.ledger.test/app.orbita.mobile.VerificationRunner
+```
+
+El modo completo y el de capturas continúan restringidos a emuladores desechables. Las imágenes publicadas corresponden a datos sintéticos y a la interfaz de la versión 1.1.0.
+
+# Verificación anterior: versión 1.1.0
 
 La aplicación se compiló para Android y Wear OS con JDK 21, SDK 36 y Gradle 9.8.2. Las tareas de ensamblado de release y lint de ambos módulos finalizaron correctamente. La suite de cálculo decimal contiene tres pruebas unitarias.
 

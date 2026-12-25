@@ -22,7 +22,7 @@ public final class MainActivity extends Activity {
         super.onCreate(saved);if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);db=new LedgerStore(this);web=new WebView(this);android.widget.FrameLayout host=new android.widget.FrameLayout(this);host.setBackgroundColor(android.graphics.Color.rgb(11,17,24));host.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));setContentView(host);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         web.setBackgroundColor(android.graphics.Color.rgb(11,17,24));
-        host.setOnApplyWindowInsetsListener((v,in)->{android.graphics.Insets bar=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(bar.left,bar.top,bar.right,bar.bottom);return new WindowInsets.Builder(in).setInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout(),android.graphics.Insets.NONE).build();});
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(host,(v,in)->{int types=androidx.core.view.WindowInsetsCompat.Type.systemBars()|androidx.core.view.WindowInsetsCompat.Type.displayCutout();androidx.core.graphics.Insets bar=in.getInsets(types);v.setPadding(bar.left,bar.top,bar.right,bar.bottom);return new androidx.core.view.WindowInsetsCompat.Builder(in).setInsets(types,androidx.core.graphics.Insets.NONE).build();});
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(false);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setGeolocationEnabled(false);
         CookieManager.getInstance().setAcceptCookie(false);
         web.addJavascriptInterface(new Bridge(),"OrbitaNative");
@@ -31,11 +31,11 @@ public final class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
                 Uri u=r.getUrl();if(!"https".equals(u.getScheme())||!"orbita.local".equals(u.getHost()))return blocked();
                 String path=u.getPath();String file=path==null?"":path.substring(path.lastIndexOf('/')+1);if(file.isEmpty())file="index.html";
-                if(!Set.of("index.html","app.js","budget-ui.js","style.css","icon.svg").contains(file))return blocked();
+                if(!Arrays.asList("index.html","app.js","budget-ui.js","style.css","icon.svg").contains(file))return blocked();
                 String mime=file.endsWith(".css")?"text/css":file.endsWith(".js")?"application/javascript":file.endsWith(".svg")?"image/svg+xml":"text/html";
                 try{return new WebResourceResponse(mime,"UTF-8",getAssets().open(file));}catch(IOException e){AppLog.error("ASSET",e);return blocked();}
             }
-            private WebResourceResponse blocked(){return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",Map.of(),new ByteArrayInputStream(new byte[0]));}
+            private WebResourceResponse blocked(){return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
             public void onPageFinished(WebView v,String url){ready=true;}
             public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){AppLog.error("WEB_RESOURCE",null);}
         });
@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
     }
     private void updateSystemTheme(){
         String theme=db.pref("theme","dark");boolean light=theme.equals("light")||(theme.equals("system")&&(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO);
-        runOnUiThread(()->{if(isDestroyed())return;int color=android.graphics.Color.parseColor(light?"#F2F5F0":"#0B1118");web.setBackgroundColor(color);((android.view.View)web.getParent()).setBackgroundColor(color);android.view.WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){int mask=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;controller.setSystemBarsAppearance(light?mask:0,mask);}});
+        runOnUiThread(()->{if(isDestroyed())return;int color=android.graphics.Color.parseColor(light?"#F2F5F0":"#0B1118");web.setBackgroundColor(color);((android.view.View)web.getParent()).setBackgroundColor(color);androidx.core.view.WindowInsetsControllerCompat controller=androidx.core.view.WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());controller.setAppearanceLightStatusBars(light);controller.setAppearanceLightNavigationBars(light);});
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration configuration){super.onConfigurationChanged(configuration);updateSystemTheme();if(ready)web.evaluateJavascript("window.applyTheme&&applyTheme()",null);}
     @Override protected void onResume(){super.onResume();if(db!=null)io.execute(()->checkBudgets(false));if(ready)web.evaluateJavascript("window.reloadData&&reloadData()",null);}
@@ -113,7 +113,7 @@ public final class MainActivity extends Activity {
         }catch(Exception e){staged=null;AppLog.error("FILE_TRANSFER",e);event("failure",JSONObject.quote(errorCode(e)));}});
     }
     private void handleBack(){if(ready)web.evaluateJavascript("window.back?window.back():false",r->{if("false".equals(r))finish();});else finish();}
-    // API 30–32 legacy back; API 33+ uses the registered OnBackInvokedCallback.
+    // API 29–32 legacy back; API 33+ uses the registered OnBackInvokedCallback.
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Override public void onBackPressed(){handleBack();}
     @Override protected void onDestroy(){unregisterReceiver(refresh);web.removeJavascriptInterface("OrbitaNative");web.destroy();io.execute(()->db.close());io.shutdown();super.onDestroy();}

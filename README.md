@@ -4,7 +4,7 @@
 
 Gastos en perspectiva. App local para Android y Wear OS, con historial mensual/anual, conversión de monedas y topes opcionales de gasto.
 
-**Versión 1.1.0 · Android 11+ · Wear OS con API 30+**
+**Versión 1.1.1 · Android 10+ · Wear OS con API 30+**
 
 [Descargar APK desde Releases](https://github.com/merastarchaser/orbita/releases/latest) · [Funciones](docs/FUNCIONES.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Privacidad](docs/PRIVACIDAD.md) · [TO-DO](docs/ROADMAP.md)
 

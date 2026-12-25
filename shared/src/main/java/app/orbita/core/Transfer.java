@@ -14,7 +14,7 @@ public final class Transfer {
         if(input.startsWith("\uFEFF"))input=input.substring(1);
         if(input.trim().startsWith("{")) {
             JSONObject root=new JSONObject(input);
-            if(!Set.of("1","2").contains(root.optString("schemaVersion")))throw new IllegalArgumentException("schema");
+            if(!Arrays.asList("1","2").contains(root.optString("schemaVersion")))throw new IllegalArgumentException("schema");
             if(root.optJSONArray("expenses")==null)throw new IllegalArgumentException("schema");
             if(root.getJSONArray("expenses").length()>50000)throw new IllegalArgumentException("size");return root;
         }
@@ -30,7 +30,7 @@ public final class Transfer {
             if(row.size()!=header.size())throw new IllegalArgumentException("columns");
             Map<String,String> m=new HashMap<>();for(Map.Entry<String,Integer> e:h.entrySet())m.put(e.getKey(),row.get(e.getValue()));
             if(nativeFormat){
-                if(!Set.of("orbita-v1","orbita-v2").contains(m.get("format")))throw new IllegalArgumentException("schema");
+                if(!Arrays.asList("orbita-v1","orbita-v2").contains(m.get("format")))throw new IllegalArgumentException("schema");
                 m.replaceAll((k,v)->Finance.unprotect(v));
                 String type=m.get("record_type");
                 switch(type){
@@ -57,7 +57,7 @@ public final class Transfer {
     private static String normal(String s){return Normalizer.normalize(s.trim().toLowerCase(Locale.ROOT),Normalizer.Form.NFD).replaceAll("\\p{M}","");}
     private static String get(Map<String,String> m,String a,String b){return m.getOrDefault(a,m.getOrDefault(b,""));}
     public static JSONObject apply(LedgerStore store,JSONObject root,boolean commit) throws JSONException {
-        if(!Set.of("1","2").contains(root.optString("schemaVersion")))throw new IllegalArgumentException("schema");
+        if(!Arrays.asList("1","2").contains(root.optString("schemaVersion")))throw new IllegalArgumentException("schema");
         SQLiteDatabase db=store.getWritableDatabase();db.beginTransaction();
         int added=0,skipped=0;try {
             JSONArray currencies=root.optJSONArray("currencies");if(currencies!=null)for(int i=0;i<currencies.length();i++)store.currency(currencies.getJSONObject(i));

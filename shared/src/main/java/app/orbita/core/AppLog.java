@@ -28,7 +28,7 @@ public final class AppLog {
         return own+(wear.exists()?"\n--- Wear OS diagnostics ---\n"+new String(java.nio.file.Files.readAllBytes(wear.toPath()),java.nio.charset.StandardCharsets.UTF_8):"");
     }
     public static synchronized String read() throws IOException {
-        StringBuilder s=new StringBuilder("Orbita 1.1.0 | Android "+android.os.Build.VERSION.SDK_INT+"\nApplication warnings and errors; excludes private financial content.\n");
+        StringBuilder s=new StringBuilder("Orbita 1.1.1 | Android "+android.os.Build.VERSION.SDK_INT+"\nApplication warnings and errors; excludes private financial content.\n");
         for(String name:new String[]{"orbita.previous.log","orbita.log"}) {
             File f=new File(context.getFilesDir(),name);
             if(f.exists())s.append(new String(java.nio.file.Files.readAllBytes(f.toPath()),java.nio.charset.StandardCharsets.UTF_8));

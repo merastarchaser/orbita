@@ -14,7 +14,7 @@ public final class Exchange {
         }
         if(quotes.length()==0)return new JSONArray();
         URL url=new URL("https://api.frankfurter.dev/v2/rates?base="+base);
-        HttpsURLConnection c=(HttpsURLConnection)url.openConnection();c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("Accept","application/json");c.setRequestProperty("User-Agent","Orbita/1.1.0");
+        HttpsURLConnection c=(HttpsURLConnection)url.openConnection();c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setRequestProperty("Accept","application/json");c.setRequestProperty("User-Agent","Orbita/1.1.1");
         try{
             if(c.getResponseCode()!=200)throw new IOException("rate_http");ByteArrayOutputStream out=new ByteArrayOutputStream();
             try(InputStream in=c.getInputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>1024*1024)throw new IOException("rate_size");}}

@@ -36,7 +36,7 @@ public final class LedgerStore extends SQLiteOpenHelper {
     }
     public synchronized void budget(JSONObject input)throws JSONException{
         String currency=Finance.code(input.getString("currency")),period=BudgetEngine.period(input.getString("period"));
-        String flag=input.optString("enabled","1");if(!Set.of("0","1","true","false").contains(flag))throw new IllegalArgumentException("budget_enabled");boolean enabled=flag.equals("1")||flag.equals("true");String amount=enabled?Finance.amount(input.getString("amount"),decimals(currency)):"";decimals(currency);
+        String flag=input.optString("enabled","1");if(!Arrays.asList("0","1","true","false").contains(flag))throw new IllegalArgumentException("budget_enabled");boolean enabled=flag.equals("1")||flag.equals("true");String amount=enabled?Finance.amount(input.getString("amount"),decimals(currency)):"";decimals(currency);
         ContentValues values=new ContentValues();values.put("currency",currency);values.put("period",period);values.put("amount",amount);values.put("enabled",enabled?1:0);values.put("updated",java.time.Instant.now().toString());
         getWritableDatabase().insertWithOnConflict("budgets",null,values,SQLiteDatabase.CONFLICT_REPLACE);getWritableDatabase().delete("alert_state","currency=?",new String[]{currency});
     }
@@ -44,7 +44,7 @@ public final class LedgerStore extends SQLiteOpenHelper {
         currency=Finance.code(currency);period=BudgetEngine.period(period);getWritableDatabase().delete("budgets","currency=? AND period=?",new String[]{currency,period});getWritableDatabase().delete("alert_state","currency=?",new String[]{currency});
     }
     public synchronized JSONArray rows(String table) throws JSONException {
-        if(!Set.of("currencies","categories","expenses","preferences","rates","budgets").contains(table))throw new IllegalArgumentException("table");
+        if(!Arrays.asList("currencies","categories","expenses","preferences","rates","budgets").contains(table))throw new IllegalArgumentException("table");
         JSONArray a=new JSONArray();String order=table.equals("expenses")?" ORDER BY date DESC,updated DESC":"";
         try(Cursor c=getReadableDatabase().rawQuery("SELECT * FROM "+table+order,null)){
             while(c.moveToNext()){JSONObject o=new JSONObject();for(int i=0;i<c.getColumnCount();i++)o.put(c.getColumnName(i),c.getType(i)==Cursor.FIELD_TYPE_INTEGER?c.getLong(i):c.getString(i));a.put(o);}
@@ -60,14 +60,14 @@ public final class LedgerStore extends SQLiteOpenHelper {
     public String pref(String key,String fallback){try(Cursor c=getReadableDatabase().rawQuery("SELECT value FROM preferences WHERE key=?",new String[]{key})){return c.moveToFirst()?c.getString(0):fallback;}}
     public void putPref(String key,String value){
         if(key.equals("baseCurrency"))value=Finance.code(value);
-        if(!Set.of("language","theme","iconStyle","dashboardOrder","onboarded","baseCurrency","budgetNotifications").contains(key)||value.length()>200)throw new IllegalArgumentException("preference");
+        if(!Arrays.asList("language","theme","iconStyle","dashboardOrder","onboarded","baseCurrency","budgetNotifications").contains(key)||value.length()>200)throw new IllegalArgumentException("preference");
         boolean valid=switch(key){
-            case "language" -> Set.of("system","es","en").contains(value);
-            case "theme" -> Set.of("system","dark","light").contains(value);
-            case "iconStyle" -> Set.of("outline","duotone").contains(value);
-            case "onboarded", "budgetNotifications" -> Set.of("0","1").contains(value);
+            case "language" -> Arrays.asList("system","es","en").contains(value);
+            case "theme" -> Arrays.asList("system","dark","light").contains(value);
+            case "iconStyle" -> Arrays.asList("outline","duotone").contains(value);
+            case "onboarded", "budgetNotifications" -> Arrays.asList("0","1").contains(value);
             case "baseCurrency" -> {decimals(Finance.code(value));yield true;}
-            case "dashboardOrder" -> {String[] cards=value.split(",");yield cards.length==4&&new HashSet<>(Arrays.asList(cards)).equals(Set.of("overview","categories","trend","recent"));}
+            case "dashboardOrder" -> {String[] cards=value.split(",");yield cards.length==4&&new HashSet<>(Arrays.asList(cards)).equals(new HashSet<>(Arrays.asList("overview","categories","trend","recent")));}
             default -> false;
         };
         if(!valid)throw new IllegalArgumentException("preference");
@@ -83,7 +83,7 @@ public final class LedgerStore extends SQLiteOpenHelper {
         String name=Finance.text(o.getString("name"),60,true);
         try(Cursor c=getReadableDatabase().rawQuery("SELECT id FROM categories WHERE name=? COLLATE NOCASE",new String[]{name})){if(c.moveToFirst())return c.getString(0);}
         String id=Finance.id(o.optString("id"));String icon=o.optString("icon","grid"),color=o.optString("color","#B7F76B");
-        if(!Set.of("utensils","home","gamepad","headphones","heart","box","tool","leaf","pill","pen","grid","car","plane","bag","coffee").contains(icon))throw new IllegalArgumentException("icon");
+        if(!Arrays.asList("utensils","home","gamepad","headphones","heart","box","tool","leaf","pill","pen","grid","car","plane","bag","coffee").contains(icon))throw new IllegalArgumentException("icon");
         if(!color.matches("#[0-9a-fA-F]{6}"))throw new IllegalArgumentException("color");
         ContentValues v=new ContentValues();v.put("id",id);v.put("name",name);v.put("icon",icon);v.put("color",color);
         if(getWritableDatabase().insertWithOnConflict("categories",null,v,SQLiteDatabase.CONFLICT_IGNORE)==-1)throw new IllegalArgumentException("category_id");return id;

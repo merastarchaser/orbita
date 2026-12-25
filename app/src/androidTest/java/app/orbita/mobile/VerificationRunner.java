@@ -19,10 +19,34 @@ public final class VerificationRunner extends Instrumentation {
     private JSONObject expense(String id,String amount,String category,String date)throws Exception{return new JSONObject().put("id",id).put("name","Synthetic expense "+id).put("description","Fictional verification record").put("amount",amount).put("currency","USD").put("category_id",category).put("date",date).put("link","");}
     private JSONObject budget(String period,String amount)throws Exception{return new JSONObject().put("currency","USD").put("period",period).put("amount",amount).put("enabled",true);}
     @Override public void onStart(){Bundle out=new Bundle();try{
+        if(args.getString("mode","").equals("smoke")){smoke();out.putString("status","PASS");out.putString("checks",checks.toString(2));finish(Activity.RESULT_OK,out);return;}
         if(!Build.PRODUCT.contains("sdk")&&!Build.FINGERPRINT.contains("generic"))throw new IllegalStateException("Emulator required; physical databases are never reset");
         if(args.getString("mode","verify").equals("capture"))capture();else{domain();migration();ui();}
         out.putString("status","PASS");out.putString("checks",checks.toString(2));finish(Activity.RESULT_OK,out);
     }catch(Throwable e){out.putString("status","FAIL");out.putString("failure",android.util.Log.getStackTraceString(e));out.putString("checks",checks.toString());finish(Activity.RESULT_CANCELED,out);}}
+    /** Physical-device safe: exercises only uniquely named temporary databases; live data is read-only. */
+    private void smoke()throws Exception{
+        Context c=getTargetContext();String source="compat-"+java.util.UUID.randomUUID()+".db",target="compat-"+java.util.UUID.randomUUID()+".db";
+        long liveBefore;try(LedgerStore live=new LedgerStore(c)){liveBefore=live.count("SELECT count(*) FROM expenses");}
+        try(LedgerStore db=new LedgerStore(c,source);LedgerStore copy=new LedgerStore(c,target)){
+            String month=YearMonth.now().toString();db.putPref("language","en");db.putPref("theme","light");db.putPref("dashboardOrder","recent,trend,categories,overview");
+            check(db.pref("dashboardOrder","").startsWith("recent"),"Compatible preference and dashboard-order validation");
+            db.save(expense("compat-one","7.25","food",month+"-01"),false,false);db.save(expense("compat-two","2.75","transport",month+"-02"),false,false);
+            check(db.count("SELECT count(*) FROM expenses WHERE deleted=0")==2,"Temporary expense writes persist");
+            db.budget(budget("*","8.00"));JSONObject alert=BudgetEngine.evaluate(db,"USD",month);
+            check(alert.getString("spent").equals("10.00")&&alert.getString("severity").equals("red"),"Exact totals and budget warning work on device API");
+            Transfer.apply(copy,Transfer.parse(Transfer.csv(db),"USD"),true);check(copy.exists("compat-one"),"CSV backup round-trip works on device API");
+            Transfer.apply(copy,Transfer.parse(Transfer.json(db),"USD"),true);check(copy.rows("budgets").length()==1,"JSON backup round-trip includes limits");
+            db.budget(budget(month,"").put("enabled",false));check(!BudgetEngine.evaluate(db,"USD",month).getBoolean("alert"),"Monthly no-limit exception remains compatible");
+            db.delete("compat-one");check(db.count("SELECT count(*) FROM expenses WHERE deleted=0")==1,"Temporary expense deletion remains compatible");
+        }finally{c.deleteDatabase(source);c.deleteDatabase(target);}
+        Activity a=startActivitySync(new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));WebView web=web(a);
+        waitJs(web,"typeof api==='function'&&document.body.textContent.includes('Órbita')");check(true,"Native activity and bundled JavaScript start on device WebView");
+        async(web,"window.__compatSnapshot=await api('snapshot',{})");check(Boolean.TRUE.equals(js(web,"Array.isArray(window.__compatSnapshot.expenses)&&Array.isArray(window.__compatSnapshot.budgets)")),"WebView native bridge returns SQLite snapshot");
+        check(Boolean.TRUE.equals(js(web,"document.documentElement.scrollWidth<=innerWidth+1")),"Tablet interface fits the available width");
+        try(LedgerStore live=new LedgerStore(c)){check(live.count("SELECT count(*) FROM expenses")==liveBefore,"Smoke checks preserve all live expense records");}
+        runOnMainSync(a::finish);
+    }
     private void domain()throws Exception{
         Context c=getTargetContext();c.deleteDatabase("budget-verification.db");c.deleteDatabase("budget-roundtrip.db");
         try(LedgerStore db=new LedgerStore(c,"budget-verification.db");LedgerStore copy=new LedgerStore(c,"budget-roundtrip.db")){
